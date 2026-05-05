@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+
+  :root {
+    --neon-pink: #ff2d78;
+    --neon-cyan: #00f5ff;
+    --neon-purple: #b44eff;
+    --deep-purple: #0d0014;
+    --mid-purple: #1a0030;
+    --star-white: #e8d5ff;
+    --gold: #ffd700;
+    --scanline: rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; image-rendering: pixelated; }
+
+  body {
+    background: var(--deep-purple);
+    font-family: 'Press Start 2P', monospace;
+    color: var(--star-white);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  .scanlines {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, var(--scanline) 2px, var(--scanline) 4px);
+    pointer-events: none; z-index: 100;
+    animation: scanmove 8s linear infinite;
+  }
+
+  @keyframes scanmove {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 100px; }
+  }
+
+  .stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--star-white);
+    animation: twinkle var(--dur) infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+  }
+
+  .container {
+    position: relative; z-index: 10;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* HEADER */
+  .header-box {
+    border: 3px solid var(--neon-cyan);
+    box-shadow: 0 0 16px var(--neon-cyan), inset 0 0 30px rgba(0,245,255,0.04);
+    padding: 24px 20px 20px;
+    margin-bottom: 20px;
+    position: relative;
+    background: linear-gradient(180deg, rgba(0,245,255,0.05) 0%, transparent 100%);
+  }
+
+  .header-box::before {
+    content: '[ README.md ]';
+    position: absolute;
+    top: -12px; left: 20px;
+    background: var(--deep-purple);
+    padding: 0 8px;
+    font-size: 9px;
+    color: var(--neon-cyan);
+    letter-spacing: 2px;
+  }
+
+  .corner { position: absolute; width: 10px; height: 10px; }
+  .corner.tl { top: -3px; left: -3px; border-top: 3px solid var(--neon-pink); border-left: 3px solid var(--neon-pink); }
+  .corner.tr { top: -3px; right: -3px; border-top: 3px solid var(--neon-pink); border-right: 3px solid var(--neon-pink); }
+  .corner.bl { bottom: -3px; left: -3px; border-bottom: 3px solid var(--neon-pink); border-left: 3px solid var(--neon-pink); }
+  .corner.br { bottom: -3px; right: -3px; border-bottom: 3px solid var(--neon-pink); border-right: 3px solid var(--neon-pink); }
+
+  .header-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  /* ANIME GIRL PIXEL ART */
+  .anime-girl-wrap {
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .anime-girl-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: -8px; left: 50%;
+    transform: translateX(-50%);
+    width: 60px; height: 8px;
+    background: radial-gradient(ellipse, rgba(180,78,255,0.5) 0%, transparent 70%);
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { opacity: 0.5; transform: translateX(-50%) scaleX(1); }
+    50% { opacity: 1; transform: translateX(-50%) scaleX(1.3); }
+  }
+
+  canvas#girl {
+    display: block;
+    width: 80px; height: 100px;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 8px var(--neon-purple));
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .header-text { flex: 1; }
+
+  .title-glitch {
+    font-size: 13px;
+    color: var(--neon-pink);
+    letter-spacing: 1px;
+    line-height: 1.8;
+    position: relative;
+    text-shadow: 2px 0 var(--neon-cyan), -2px 0 var(--neon-purple);
+    animation: glitch 4s steps(1) infinite;
+    margin-bottom: 10px;
+  }
+
+  @keyframes glitch {
+    0%, 90%, 100% { text-shadow: 2px 0 var(--neon-cyan), -2px 0 var(--neon-purple); clip-path: none; transform: none; }
+    92% { text-shadow: -3px 0 var(--neon-cyan), 3px 0 var(--neon-pink); transform: translate(2px, 0); clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%); }
+    94% { text-shadow: 3px 0 var(--neon-purple), -3px 0 var(--neon-pink); transform: translate(-2px, 0); clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%); }
+    96% { clip-path: none; transform: none; }
+  }
+
+  .typing-wrap {
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    color: var(--neon-cyan);
+    min-height: 26px;
+    margin: 8px 0;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 10px; height: 16px;
+    background: var(--neon-cyan);
+    vertical-align: middle;
+    animation: blink 0.8s steps(1) infinite;
+    margin-left: 2px;
+  }
+
+  @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+  .sub-text {
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    color: rgba(232,213,255,0.6);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* DIVIDER */
+  .px-divider {
+    display: flex; align-items: center; gap: 8px;
+    margin: 14px 0;
+  }
+  .px-divider span {
+    font-size: 9px; color: var(--neon-purple);
+    white-space: nowrap;
+  }
+  .px-divider::before, .px-divider::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-purple), transparent);
+  }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-card {
+    border: 2px solid var(--neon-purple);
+    padding: 10px 8px;
+    text-align: center;
+    background: rgba(180,78,255,0.06);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card:hover { border-color: var(--neon-pink); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: -100%; left: -50%; width: 200%; height: 300%;
+    background: linear-gradient(transparent, rgba(180,78,255,0.08), transparent);
+    animation: shimmer var(--sh, 3s) linear infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+  }
+
+  .stat-label {
+    font-size: 6px; color: rgba(232,213,255,0.5);
+    letter-spacing: 1px; margin-bottom: 6px;
+  }
+  .stat-val {
+    font-size: 16px; color: var(--neon-cyan);
+    text-shadow: 0 0 10px var(--neon-cyan);
+  }
+  .stat-icon { font-size: 12px; margin-bottom: 4px; }
+
+  /* TECH BADGES */
+  .badges-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid;
+    padding: 4px 8px;
+    font-size: 7px;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: all 0.2s;
+  }
+
+  .badge::before {
+    content: '';
+    position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+    background: rgba(255,255,255,0.08);
+    transition: left 0.3s;
+  }
+
+  .badge:hover::before { left: 100%; }
+
+  .badge.pink { border-color: var(--neon-pink); color: var(--neon-pink); }
+  .badge.cyan { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+  .badge.purple { border-color: var(--neon-purple); color: var(--neon-purple); }
+  .badge.gold { border-color: var(--gold); color: var(--gold); }
+
+  .badge-dot { width: 4px; height: 4px; border-radius: 0; background: currentColor; flex-shrink: 0; }
+
+  /* SECTION BOXES */
+  .section {
+    border: 2px solid;
+    padding: 16px;
+    margin-bottom: 14px;
+    position: relative;
+    background: rgba(13,0,20,0.6);
+  }
+
+  .section.pink-border { border-color: var(--neon-pink); box-shadow: inset 0 0 20px rgba(255,45,120,0.04); }
+  .section.cyan-border { border-color: var(--neon-cyan); box-shadow: inset 0 0 20px rgba(0,245,255,0.04); }
+  .section.purple-border { border-color: var(--neon-purple); box-shadow: inset 0 0 20px rgba(180,78,255,0.04); }
+
+  .section-title {
+    position: absolute;
+    top: -10px; left: 12px;
+    background: var(--deep-purple);
+    padding: 0 8px;
+    font-size: 8px;
+    letter-spacing: 2px;
+  }
+
+  .pink-border .section-title { color: var(--neon-pink); }
+  .cyan-border .section-title { color: var(--neon-cyan); }
+  .purple-border .section-title { color: var(--neon-purple); }
+
+  /* SKILL BARS */
+  .skill-row { margin-bottom: 12px; }
+  .skill-label {
+    font-family: 'VT323', monospace;
+    font-size: 14px; color: var(--star-white);
+    margin-bottom: 4px;
+    display: flex; justify-content: space-between;
+  }
+  .skill-bar-bg {
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+  .skill-bar-fill {
+    height: 100%;
+    position: relative;
+    animation: fillbar 1.5s ease-out forwards;
+    transform-origin: left;
+  }
+
+  @keyframes fillbar {
+    from { width: 0%; }
+  }
+
+  .skill-bar-fill::after {
+    content: '';
+    position: absolute; right: 0; top: 0;
+    width: 4px; height: 100%;
+    background: white;
+    opacity: 0.8;
+    animation: blink 0.6s steps(1) infinite;
+  }
+
+  .fill-pink { background: linear-gradient(90deg, rgba(255,45,120,0.4), var(--neon-pink)); }
+  .fill-cyan { background: linear-gradient(90deg, rgba(0,245,255,0.4), var(--neon-cyan)); }
+  .fill-purple { background: linear-gradient(90deg, rgba(180,78,255,0.4), var(--neon-purple)); }
+  .fill-gold { background: linear-gradient(90deg, rgba(255,215,0,0.4), var(--gold)); }
+
+  /* PROJECTS */
+  .project-card {
+    border: 1px solid rgba(180,78,255,0.3);
+    padding: 12px;
+    margin-bottom: 10px;
+    background: rgba(180,78,255,0.04);
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .project-card:hover { border-color: var(--neon-pink); }
+  .project-card:last-child { margin-bottom: 0; }
+
+  .project-name {
+    font-size: 9px; color: var(--neon-cyan);
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+  }
+  .project-desc {
+    font-family: 'VT323', monospace;
+    font-size: 13px; color: rgba(232,213,255,0.7);
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  .project-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ptag {
+    font-size: 6px; padding: 2px 5px;
+    border: 1px solid var(--neon-purple);
+    color: var(--neon-purple);
+    letter-spacing: 1px;
+  }
+
+  /* ACTIVITY GRID */
+  .activity-grid {
+    display: grid;
+    grid-template-columns: repeat(52, 1fr);
+    gap: 2px;
+    margin-top: 8px;
+  }
+  .act-cell {
+    aspect-ratio: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.03);
+    animation: actpulse var(--ap) ease-in-out infinite;
+  }
+  .act-cell.l1 { background: rgba(180,78,255,0.2); }
+  .act-cell.l2 { background: rgba(180,78,255,0.45); }
+  .act-cell.l3 { background: rgba(180,78,255,0.7); }
+  .act-cell.l4 { background: var(--neon-purple); box-shadow: 0 0 4px var(--neon-purple); }
+
+  @keyframes actpulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  /* CONTACT / LINKS */
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+  }
+
+  .link-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 6px;
+    border: 2px solid;
+    font-size: 7px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .link-btn::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 2px;
+    animation: scanline-move 2s linear infinite;
+  }
+
+  @keyframes scanline-move {
+    0% { top: 0; }
+    100% { top: 100%; }
+  }
+
+  .link-btn.pink { border-color: var(--neon-pink); color: var(--neon-pink); }
+  .link-btn.pink::before { background: var(--neon-pink); }
+  .link-btn.pink:hover { background: rgba(255,45,120,0.15); }
+
+  .link-btn.cyan { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+  .link-btn.cyan::before { background: var(--neon-cyan); }
+  .link-btn.cyan:hover { background: rgba(0,245,255,0.1); }
+
+  .link-btn.purple { border-color: var(--neon-purple); color: var(--neon-purple); }
+  .link-btn.purple::before { background: var(--neon-purple); }
+  .link-btn.purple:hover { background: rgba(180,78,255,0.15); }
+
+  .link-btn.gold { border-color: var(--gold); color: var(--gold); }
+  .link-btn.gold::before { background: var(--gold); }
+  .link-btn.gold:hover { background: rgba(255,215,0,0.1); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(180,78,255,0.2);
+  }
+
+  .footer-text {
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    color: rgba(232,213,255,0.35);
+    line-height: 2;
+  }
+
+  .footer-heart {
+    color: var(--neon-pink);
+    animation: heartbeat 1.5s ease-in-out infinite;
+    display: inline-block;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.3); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.2); }
+  }
+
+  /* NIGHTCORE WAVE */
+  .wave-bar {
+    display: flex; align-items: flex-end;
+    gap: 2px; height: 32px;
+    margin: 8px 0;
+  }
+  .wave-col {
+    flex: 1;
+    background: linear-gradient(0deg, var(--neon-purple), var(--neon-pink));
+    border-radius: 1px 1px 0 0;
+    animation: wave var(--ws) ease-in-out infinite alternate;
+    min-height: 2px;
+  }
+  @keyframes wave {
+    from { height: var(--wmin); }
+    to { height: var(--wmax); }
+  }
+
+  .vt-text {
+    font-family: 'VT323', monospace;
+  }
+
+  /* STATUS DOT */
+  .status-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: #00ff88;
+    border-radius: 0;
+    margin-right: 5px;
+    animation: statusblink 2s steps(1) infinite;
+    box-shadow: 0 0 6px #00ff88;
+  }
+  @keyframes statusblink {
+    0%, 70%, 100% { opacity: 1; }
+    80% { opacity: 0; }
+  }
+
+  /* QUOTE BOX */
+  .quote-box {
+    border-left: 3px solid var(--neon-purple);
+    padding: 8px 12px;
+    margin: 10px 0;
+    background: rgba(180,78,255,0.05);
+  }
+  .quote-text {
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    color: rgba(232,213,255,0.8);
+    line-height: 1.4;
+  }
+  .quote-author {
+    font-size: 7px;
+    color: var(--neon-purple);
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header-box">
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+    <div class="header-inner">
+      <div class="anime-girl-wrap">
+        <canvas id="girl" width="40" height="50"></canvas>
+      </div>
+      <div class="header-text">
+        <div class="title-glitch">RYUK_D_WILD.EXE</div>
+        <div class="typing-wrap"><span id="typed"></span><span class="cursor"></span></div>
+        <div class="sub-text">
+          <span class="status-dot"></span>online — building from the void
+        </div>
+      </div>
+    </div>
+
+    <div class="px-divider"><span>✦ NIGHTCORE.SYS ✦</span></div>
+
+    <!-- WAVE VISUALIZER -->
+    <div class="wave-bar" id="waveBar"></div>
+
+    <!-- BADGES -->
+    <div class="badges-row">
+      <span class="badge pink"><span class="badge-dot"></span>INDIA // KALYAN</span>
+      <span class="badge cyan"><span class="badge-dot"></span>WEB DEV</span>
+      <span class="badge purple"><span class="badge-dot"></span>EMBEDDED SYS</span>
+      <span class="badge gold"><span class="badge-dot"></span>OS DEV</span>
+      <span class="badge pink"><span class="badge-dot"></span>FREELANCER</span>
+      <span class="badge cyan"><span class="badge-dot"></span>PIXEL CODER</span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card" style="--sh:2.5s">
+      <div class="stat-icon">◈</div>
+      <div class="stat-label">PROJECTS</div>
+      <div class="stat-val">13+</div>
+    </div>
+    <div class="stat-card" style="--sh:3.2s">
+      <div class="stat-icon">◉</div>
+      <div class="stat-label">COMMITS</div>
+      <div class="stat-val" id="commitCounter">0</div>
+    </div>
+    <div class="stat-card" style="--sh:2.8s">
+      <div class="stat-icon">◆</div>
+      <div class="stat-label">LANGUAGES</div>
+      <div class="stat-val">7</div>
+    </div>
+    <div class="stat-card" style="--sh:3.6s">
+      <div class="stat-icon">◇</div>
+      <div class="stat-label">COFFEE.EXE</div>
+      <div class="stat-val">∞</div>
+    </div>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="section pink-border">
+    <div class="section-title">// SKILL_TREE.DAT</div>
+    <div style="padding-top:6px;">
+      <div class="skill-row">
+        <div class="skill-label"><span>JavaScript / TypeScript</span><span style="color:var(--neon-pink)">92%</span></div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill fill-pink" style="width:92%"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-label"><span>x86 Assembly / C</span><span style="color:var(--neon-cyan)">78%</span></div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill fill-cyan" style="width:78%"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-label"><span>Embedded / ESP32</span><span style="color:var(--neon-purple)">70%</span></div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill fill-purple" style="width:70%"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-label"><span>PHP / MySQL / CMS</span><span style="color:var(--gold)">85%</span></div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill fill-gold" style="width:85%"></div></div>
+      </div>
+      <div class="skill-row" style="margin-bottom:0">
+        <div class="skill-label"><span>Linux / Shell / QEMU</span><span style="color:var(--neon-pink)">75%</span></div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill fill-pink" style="width:75%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="section cyan-border">
+    <div class="section-title">// ACTIVE_PROJECTS.LOG</div>
+    <div style="padding-top:8px;">
+
+      <div class="project-card">
+        <div class="project-name">▶ BakaOS v1.0</div>
+        <div class="project-desc">Custom bootloader in x86 ASM via Termux + NASM + QEMU on Android. Microkernel targeting ELF, Win32 &amp; Mach-O binary compat on unified desktop.</div>
+        <div class="project-tags">
+          <span class="ptag">x86 ASM</span>
+          <span class="ptag">QEMU</span>
+          <span class="ptag">NASM</span>
+          <span class="ptag">C KERNEL</span>
+          <span class="ptag">MICROKERNEL</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-name">▶ ashramschoolpinglas.in</div>
+        <div class="project-desc">Full CMS with dynamic admin panel — theme, gallery, faculty, events, notices. Staff portal (payroll, dept access) quoted next phase.</div>
+        <div class="project-tags">
+          <span class="ptag">PHP</span>
+          <span class="ptag">MySQL</span>
+          <span class="ptag">CMS</span>
+          <span class="ptag">ADMIN PANEL</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-name">▶ StockSensor AI</div>
+        <div class="project-desc">Kite Connect + Claude AI stock screener generating BUY/SELL/WAIT signals with entry, target, stoploss. SaaS pivot incoming.</div>
+        <div class="project-tags">
+          <span class="ptag">KITE API</span>
+          <span class="ptag">CLAUDE AI</span>
+          <span class="ptag">SAAS</span>
+          <span class="ptag">FINTECH</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-name">▶ ESP32 Pulse Oximeter</div>
+        <div class="project-desc">Hospital-grade MAX30102 firmware with multi-stage signal filtering, adaptive peak detection &amp; clinically calibrated SpO2 formula.</div>
+        <div class="project-tags">
+          <span class="ptag">ESP32</span>
+          <span class="ptag">MAX30102</span>
+          <span class="ptag">C++</span>
+          <span class="ptag">BIOMEDICAL</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- QUOTE -->
+  <div class="quote-box">
+    <div class="quote-text">"build from scratch, break everything, fix it anyway — that's the vibe."</div>
+    <div class="quote-author">— Roshan Raul, commit message energy</div>
+  </div>
+
+  <!-- ACTIVITY -->
+  <div class="section purple-border">
+    <div class="section-title">// CONTRIBUTION_GRID.BIN</div>
+    <div style="padding-top:8px;">
+      <div class="activity-grid" id="actGrid"></div>
+      <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
+        <span class="vt-text" style="font-size:12px; color:rgba(232,213,255,0.4)">less</span>
+        <div style="width:10px;height:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08)"></div>
+        <div style="width:10px;height:10px;background:rgba(180,78,255,0.2)"></div>
+        <div style="width:10px;height:10px;background:rgba(180,78,255,0.45)"></div>
+        <div style="width:10px;height:10px;background:rgba(180,78,255,0.7)"></div>
+        <div style="width:10px;height:10px;background:var(--neon-purple);box-shadow:0 0 4px var(--neon-purple)"></div>
+        <span class="vt-text" style="font-size:12px; color:rgba(232,213,255,0.4)">more</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECT -->
+  <div class="section pink-border">
+    <div class="section-title">// CONNECT.EXE</div>
+    <div style="padding-top:8px;">
+      <div class="links-grid">
+        <a href="https://github.com/Ryuk-D-wild" class="link-btn cyan">⬡ GITHUB</a>
+        <span class="link-btn pink">✉ HIRE ME</span>
+        <span class="link-btn purple">◈ INTERNSHALA</span>
+        <span class="link-btn gold">★ FIVERR</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-text">
+      coded with <span class="footer-heart">♥</span> in Kalyan, India<br>
+      running on caffeine + anime OSTs + spite<br>
+      <span style="color:var(--neon-purple); font-size:11px;">[ RYUK-D-WILD © 2026 — ALL BUGS ARE FEATURES ]</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // STARS
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${1.5+Math.random()*4}s;animation-delay:${Math.random()*4}s;opacity:${0.2+Math.random()*0.8}`;
+    if (Math.random() > 0.8) { s.style.width = '3px'; s.style.height = '3px'; }
+    starsEl.appendChild(s);
+  }
+
+  // WAVE BARS
+  const waveBar = document.getElementById('waveBar');
+  for (let i = 0; i < 48; i++) {
+    const c = document.createElement('div');
+    c.className = 'wave-col';
+    const min = (4 + Math.random() * 10) + 'px';
+    const max = (14 + Math.random() * 18) + 'px';
+    const spd = (0.3 + Math.random() * 0.8) + 's';
+    c.style.cssText = `--wmin:${min};--wmax:${max};--ws:${spd};height:${min};animation-delay:${Math.random()*1}s`;
+    waveBar.appendChild(c);
+  }
+
+  // TYPING
+  const lines = [
+    'Full-Stack Dev + OS Hacker',
+    'Embedded Systems Builder',
+    'Freelancer // Open to Work',
+    'BakaOS — built from zero',
+    'Web ◆ Kernel ◆ IoT'
+  ];
+  let li = 0, ci = 0, deleting = false;
+  const typedEl = document.getElementById('typed');
+  function typeLoop() {
+    const line = lines[li];
+    if (!deleting) {
+      typedEl.textContent = line.slice(0, ++ci);
+      if (ci === line.length) { deleting = true; setTimeout(typeLoop, 2000); return; }
+    } else {
+      typedEl.textContent = line.slice(0, --ci);
+      if (ci === 0) { deleting = false; li = (li+1) % lines.length; }
+    }
+    setTimeout(typeLoop, deleting ? 40 : 80);
+  }
+  typeLoop();
+
+  // PIXEL ANIME GIRL
+  const canvas = document.getElementById('girl');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 40; canvas.height = 50;
+
+  const P = '#ff2d78', C = '#b44eff', W = '#e8d5ff', H = '#1a0030',
+        S = '#ffc8e0', E = '#ff6699', B = '#0d0014', G = '#00f5ff',
+        Y = '#ffd700', T = 'transparent';
+
+  // pixel art grid [row][col] — 40x50 = 8x10 blocks of 5px
+  const girl = [
+    [T,T,T,H,H,H,H,T],
+    [T,T,H,W,W,W,H,T],
+    [T,H,P,W,S,W,H,T],
+    [T,H,P,E,W,E,H,T],
+    [T,T,H,W,W,W,H,T],
+    [T,T,H,C,C,C,H,T],
+    [T,H,C,C,C,C,C,H],
+    [T,H,C,C,C,C,C,H],
+    [T,T,H,P,T,P,H,T],
+    [T,T,H,P,T,P,H,T],
+  ];
+
+  function drawGirl() {
+    ctx.clearRect(0, 0, 40, 50);
+    girl.forEach((row, ry) => {
+      row.forEach((col, rx) => {
+        if (col === T) return;
+        ctx.fillStyle = col;
+        ctx.fillRect(rx*5, ry*5, 5, 5);
+      });
+    });
+    // eyes
+    ctx.fillStyle = G;
+    ctx.fillRect(10, 15, 5, 5);
+    ctx.fillRect(25, 15, 5, 5);
+    // hair highlight
+    ctx.fillStyle = 'rgba(180,78,255,0.5)';
+    ctx.fillRect(15, 0, 5, 5);
+    ctx.fillRect(20, 0, 5, 5);
+  }
+  drawGirl();
+
+  // ACTIVITY GRID
+  const grid = document.getElementById('actGrid');
+  const levels = ['', 'l1', 'l2', 'l3', 'l4'];
+  for (let i = 0; i < 52 * 7; i++) {
+    const c = document.createElement('div');
+    const r = Math.random();
+    const lvl = r < 0.55 ? 0 : r < 0.7 ? 1 : r < 0.82 ? 2 : r < 0.93 ? 3 : 4;
+    c.className = 'act-cell ' + (levels[lvl] || '');
+    c.style.setProperty('--ap', (1.5 + Math.random() * 3) + 's');
+    grid.appendChild(c);
+  }
+
+  // COMMIT COUNTER ANIMATION
+  let count = 0;
+  const target = 247;
+  const el = document.getElementById('commitCounter');
+  const inc = setInterval(() => {
+    count = Math.min(count + Math.ceil(Math.random() * 12), target);
+    el.textContent = count;
+    if (count >= target) clearInterval(inc);
+  }, 40);
+</script>
+</body>
+</html>
